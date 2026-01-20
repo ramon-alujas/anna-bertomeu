@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathQuest - 1r Batxillerat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #6366f1;
+            background-image: 
+                radial-gradient(at 0% 0%, #ff0080 0, transparent 40%), 
+                radial-gradient(at 100% 0%, #7928ca 0, transparent 40%),
+                radial-gradient(at 50% 100%, #0070f3 0, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e293b;
+            padding: 20px;
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 40px;
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+            border: 8px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .equation-area {
+            background: #fdfdfd;
+            border: 3px solid #f1f5f9;
+            border-radius: 30px;
+            min-height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            margin-bottom: 2rem;
+            padding: 24px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.03);
+            color: #4338ca;
+        }
+
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            margin-bottom: 2.5rem;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        #timer-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff0080, #7928ca, #0070f3);
+            background-size: 200% 100%;
+            animation: gradient-move 2s linear infinite;
+            border-radius: 20px;
+            transition: width 0.5s ease-out;
+        }
+
+        @keyframes gradient-move {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        .input-field {
+            background: #ffffff;
+            border: 3px solid #e2e8f0;
+            color: #1e293b;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-field:focus {
+            border-color: #ff0080;
+            box-shadow: 0 0 20px rgba(255, 0, 128, 0.2);
+            transform: scale(1.02);
+            outline: none;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #7928ca 0%, #ff0080 100%);
+            color: white;
+            box-shadow: 0 10px 20px -5px rgba(255, 0, 128, 0.4);
+        }
+
+        .btn-check:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        .score-pill {
+            background: linear-gradient(90deg, #0070f3, #00dfd8);
+            color: white;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-card p-10">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-4xl font-black tracking-tighter">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-600">MATH</span><span class="text-slate-800">QUEST</span>
+                </h1>
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-widest">Equacions 1r Batxillerat</p>
+            </div>
+            <div class="flex flex-col items-center">
+                <div class="score-pill px-6 py-2 rounded-2xl font-black text-xl shadow-lg">
+                    <span id="score">0</span>
+                </div>
+                <span class="text-[10px] font-bold text-slate-400 mt-1 uppercase">Punts</span>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-end mb-2">
+            <span class="text-xs font-black text-slate-400 uppercase tracking-widest">Temps transcorregut</span>
+            <span id="timer-text" class="text-lg font-mono font-black text-slate-700">0s</span>
+        </div>
+        <div class="timer-track">
+            <div id="timer-fill"></div>
+        </div>
+
+        <div id="game-container">
+            <div class="equation-area" id="equation-display">
+                <!-- Les equacions es carregaran aquí -->
+            </div>
+
+            <div class="space-y-6">
+                <div class="relative">
+                    <label for="answer" class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 block text-center">La teva solució (x)</label>
+                    <input type="text" id="answer" 
+                           class="input-field w-full px-8 py-6 rounded-3xl text-3xl font-black text-center"
+                           placeholder="Ex: 5 o 1/2"
+                           autocomplete="off">
+                </div>
+                
+                <div class="flex gap-4">
+                    <button onclick="checkAnswer()" class="btn-check flex-[2] py-6 rounded-3xl font-black text-2xl transition-all active:scale-95">
+                        COMPROVA!
+                    </button>
+                    <button onclick="nextQuestion(true)" class="flex-1 bg-slate-100 text-slate-400 hover:bg-slate-200 py-6 rounded-3xl font-black transition-all text-sm uppercase tracking-widest">
+                        Saltar
+                    </button>
+                </div>
+            </div>
+
+            <div id="feedback" class="mt-8 min-h-[2rem] text-center font-black text-2xl italic tracking-tight"></div>
+        </div>
+
+        <div id="solution-container" class="hidden mt-8 p-6 bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-yellow-200 rounded-3xl shadow-inner">
+            <div class="flex items-center gap-4">
+                <div class="text-3xl">💡</div>
+                <div>
+                    <p class="text-orange-600 text-xs font-black uppercase">Pista per a genis</p>
+                    <p id="hint-text" class="text-slate-700 text-sm font-semibold leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAnswerValue = null;
+        let score = 0;
+        let attempts = 0;
+        let secondsElapsed = 0;
+        let timerInterval = null;
+        const MAX_VISUAL_TIME = 30; 
+
+        // Definim els tipus d'equacions disponibles
+        const types = [
+            'exponential_equal_bases',
+            'exponential_fractional',
+            'logarithmic_definition',
+            'logarithmic_properties'
+        ];
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function startStopwatch() {
+            if (timerInterval) clearInterval(timerInterval);
+            secondsElapsed = 0;
+            updateTimerUI();
+            
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                updateTimerUI();
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const timerText = document.getElementById('timer-text');
+            const timerFill = document.getElementById('timer-fill');
+            if (!timerText || !timerFill) return;
+            
+            timerText.innerText = `${secondsElapsed}s`;
+            const percentage = Math.min((secondsElapsed / MAX_VISUAL_TIME) * 100, 100);
+            timerFill.style.width = `${percentage}%`;
+        }
+
+        function parseInput(input) {
+            input = input.trim().replace(',', '.');
+            if (input.includes('/')) {
+                const parts = input.split('/');
+                if (parts.length === 2) {
+                    const num = parseFloat(parts[0]);
+                    const den = parseFloat(parts[1]);
+                    return den !== 0 ? num / den : NaN;
+                }
+            }
+            return parseFloat(input);
+        }
+
+        function generateQuestion() {
+            const type = types[Math.floor(Math.random() * types.length)];
+            let latex = "";
+            let solution = 0;
+            let hint = "";
+
+            try {
+                switch (type) {
+                    case 'exponential_equal_bases':
+                        const base = [2, 3, 5][getRandomInt(0, 2)];
+                        const x_val = getRandomInt(-2, 4);
+                        const b = getRandomInt(1, 2);
+                        const c = getRandomInt(-3, 3);
+                        const exponent = b * x_val + c;
+                        const res = Math.pow(base, exponent);
+                        latex = `${base}^{${b === 1 ? 'x' : b + 'x'}${c === 0 ? '' : (c > 0 ? '+' + c : c)}} = ${res < 1 ? '\\frac{1}{'+(1/res)+'}' : res}`;
+                        solution = x_val;
+                        hint = `Converteix el número de la dreta en una potència de ${base}.`;
+                        break;
+
+                    case 'exponential_fractional':
+                        const b_f = [2, 3, 5, 10][getRandomInt(0, 3)];
+                        const k = getRandomInt(1, 3);
+                        latex = `${b_f}^x = \\frac{1}{${Math.pow(b_f, k)}}`;
+                        solution = -k;
+                        hint = "Recorda la propietat de l'exponent negatiu!";
+                        break;
+
+                    case 'logarithmic_definition':
+                        const base_l = [2, 3, 5, 10][getRandomInt(0, 3)];
+                        let res_l = getRandomInt(-2, 3);
+                        if (res_l === 0) res_l = 1;
+                        latex = `\\log_{${base_l}}(x) = ${res_l}`;
+                        solution = Math.pow(base_l, res_l);
+                        hint = `Definició: l'argument x és igual a la base elevada al resultat.`;
+                        break;
+
+                    case 'logarithmic_properties':
+                        const a_prop = getRandomInt(2, 5);
+                        const s_prop = getRandomInt(2, 8);
+                        latex = `\\log(x) + \\log(${a_prop}) = \\log(${a_prop * s_prop})`;
+                        solution = s_prop;
+                        hint = "Suma de logaritmes? Multiplica els arguments!";
+                        break;
+                }
+
+                renderEquation(latex);
+                currentAnswerValue = solution;
+                document.getElementById('hint-text').innerText = hint;
+                document.getElementById('solution-container').classList.add('hidden');
+                startStopwatch();
+            } catch (e) {
+                console.error("Error generant pregunta:", e);
+                generateQuestion(); // Reintenta si falla
+            }
+        }
+
+        function renderEquation(latex) {
+            const el = document.getElementById('equation-display');
+            if (el) {
+                katex.render(latex, el, { throwOnError: false, displayMode: true });
+            }
+        }
+
+        function checkAnswer() {
+            const userStr = document.getElementById('answer').value;
+            const userVal = parseInput(userStr);
+            const feedback = document.getElementById('feedback');
+            const card = document.querySelector('.main-card');
+
+            if (isNaN(userVal)) {
+                feedback.innerText = "⚠️ FORMAT NO VÀLID";
+                feedback.style.color = "#f59e0b";
+                return;
+            }
+
+            if (Math.abs(userVal - currentAnswerValue) < 0.0001) {
+                if (timerInterval) clearInterval(timerInterval);
+                const timeFinal = document.getElementById('timer-text').innerText;
+                feedback.innerText = `🌈 CORRECTE EN ${timeFinal}!`;
+                feedback.style.color = "#10b981";
+                score++;
+                document.getElementById('score').innerText = score;
+                createConfetti();
+                setTimeout(() => nextQuestion(), 1800);
+            } else {
+                feedback.innerText = "💥 ERROR! REVISA-HO";
+                feedback.style.color = "#ff0080";
+                card.classList.add('shake');
+                setTimeout(() => card.classList.remove('shake'), 400);
+                attempts++;
+                if (attempts >= 1) document.getElementById('solution-container').classList.remove('hidden');
+            }
+        }
+
+        function nextQuestion(isSkip = false) {
+            document.getElementById('answer').value = "";
+            document.getElementById('feedback').innerText = "";
+            attempts = 0;
+            generateQuestion();
+        }
+
+        function createConfetti() {
+            const colors = ['#ff0080', '#7928ca', '#0070f3', '#00dfd8', '#ffeb3b'];
+            for(let i=0; i<50; i++) {
+                const conf = document.createElement('div');
+                conf.classList.add('confetti-piece');
+                conf.style.left = '50%';
+                conf.style.top = '50%';
+                conf.style.backgroundColor = colors[getRandomInt(0, colors.length-1)];
+                document.body.appendChild(conf);
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 15 + Math.random() * 25;
+                const vx = Math.cos(angle) * velocity;
+                const vy = Math.sin(angle) * velocity;
+
+                conf.animate([
+                    { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                    { transform: `translate(${vx * 25}px, ${vy * 25}px) rotate(${Math.random() * 1000}deg) scale(0)`, opacity: 0 }
+                ], { duration: 1500, easing: 'ease-out' }).onfinish = () => conf.remove();
+            }
+        }
+
+        // Execució quan el DOM està llest
+        document.addEventListener('DOMContentLoaded', () => {
+            generateQuestion();
+            document.getElementById('answer').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') checkAnswer();
+            });
+        });
+    </script>
+</body>
+</html>
